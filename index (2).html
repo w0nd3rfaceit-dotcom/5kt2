@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TransitOps Copilot — ЦОДД / ЕЦХД</title>
+  <style>
+    :root{
+      --bg:#f3f6fb; --card:#ffffff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0;
+      --accent:#0f172a; --accent2:#2563eb; --danger:#dc2626; --warn:#d97706; --ok:#059669;
+      --shadow:0 10px 30px rgba(15,23,42,.08);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#f8fbff 0%,var(--bg) 100%);color:var(--text)}
+    .container{max-width:1280px;margin:0 auto;padding:24px}
+    .grid{display:grid;gap:20px}
+    .top{grid-template-columns:1.4fr 1fr}
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .main{grid-template-columns:1.2fr .8fr}
+    .bottom{grid-template-columns:.9fr 1.1fr}
+    .card{background:var(--card);border:1px solid rgba(226,232,240,.9);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .hero{padding:24px;display:flex;align-items:center;gap:16px}
+    .logo{width:58px;height:58px;border-radius:18px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px}
+    h1,h2,h3,p{margin:0}
+    .title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:#f8fafc}
+    .metric{padding:18px 20px}
+    .metric .label{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .metric .value{font-size:34px;font-weight:800}
+    .section{padding:20px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px}
+    button,.chip{cursor:pointer;border:none}
+    .chip{padding:10px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px}
+    .chip:hover{background:#f8fafc}
+    .chatbox{background:#f8fafc;border:1px solid var(--line);border-radius:24px;padding:10px;height:520px;overflow:auto}
+    .msg-wrap{display:flex;margin:12px 0}
+    .msg-wrap.user{justify-content:flex-end}
+    .msg{max-width:84%;padding:14px 16px;border-radius:20px;line-height:1.5;box-shadow:0 3px 14px rgba(15,23,42,.05);white-space:pre-wrap}
+    .msg.assistant{background:#fff;border:1px solid var(--line)}
+    .msg.user{background:var(--accent);color:#fff}
+    .mini-card{margin-top:12px;border:1px solid var(--line);border-radius:18px;padding:12px;background:#fff}
+    .mini-title{font-size:14px;font-weight:700;margin-bottom:8px}
+    .mini-grid{display:grid;gap:8px}
+    .mini-grid .item{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+    .mini-grid .k{color:var(--muted)}
+    .input-row{display:flex;gap:12px;margin-top:14px}
+    input{flex:1;padding:15px 16px;border-radius:18px;border:1px solid var(--line);font-size:15px;outline:none}
+    .send{padding:0 18px;border-radius:18px;background:var(--accent);color:#fff;font-weight:700}
+    .list{display:grid;gap:12px}
+    .feature,.incident{border:1px solid var(--line);border-radius:18px;padding:14px}
+    .feature-title,.incident-title{font-weight:700;margin-bottom:4px}
+    .muted{color:var(--muted)}
+    .incident .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+    .tag{padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .tag.critical{background:#fee2e2;color:#991b1b}
+    .tag.high{background:#fef3c7;color:#92400e}
+    .tag.medium{background:#e0f2fe;color:#075985}
+    textarea{width:100%;min-height:260px;border:1px solid var(--line);border-radius:18px;padding:14px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:#fbfdff;resize:none}
+    .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+    .tab{padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:#fff}
+    .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .panel{padding:18px;border-radius:22px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+    .alert{padding:12px 14px;border-radius:14px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;margin-bottom:14px}
+    @media (max-width: 980px){.top,.main,.bottom{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}}
+    @media (max-width: 720px){.stats{grid-template-columns:1fr}.container{padding:14px}.chatbox{height:440px}.input-row{flex-direction:column}.send{height:52px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="grid top">
+      <div class="card hero">
+        <div class="logo">🤖</div>
+        <div>
+          <div class="title-row">
+            <h1>TransitOps Copilot</h1>
+            <span class="badge">ЦОДД / ЕЦХД</span>
+          </div>
+          <p class="muted" style="margin-top:6px">Операционный чат-бот для стандартизации инцидентов, устранения дублей и ускорения решений.</p>
+        </div>
+      </div>
+      <div class="grid stats">
+        <div class="card metric"><div class="label">Активные</div><div class="value" id="metricTotal">3</div></div>
+        <div class="card metric"><div class="label">Без исполнителя</div><div class="value" id="metricUnassigned">1</div></div>
+        <div class="card metric"><div class="label">Дубли сигналов</div><div class="value" id="metricDupes">4</div></div>
+      </div>
+    </div>
+
+    <div class="grid main" style="margin-top:20px">
+      <div class="card section">
+        <div class="row">
+          <h2>Рабочий чат</h2>
+          <span class="badge">демо-режим</span>
+        </div>
+        <div class="chips" id="quickActions"></div>
+        <div class="chatbox" id="chatbox"></div>
+        <div class="input-row">
+          <input id="chatInput" placeholder="Введите запрос: например, 'Есть ли дубли по Ленинградскому проспекту, 37?'" />
+          <button class="send" id="sendBtn">Отправить</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card section">
+          <h2 style="margin-bottom:14px">Что уже умеет сайт</h2>
+          <div class="list" id="features"></div>
+        </div>
+        <div class="card section">
+          <h2 style="margin-bottom:14px">Демо-инциденты</h2>
+          <div class="list" id="incidents"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid bottom" style="margin-top:20px">
+      <div class="card section">
+        <h2 style="margin-bottom:14px">Единый стандарт инцидента</h2>
+        <textarea readonly>{
+  "incident_id": "INC-2026-001248",
+  "source": "ЕЦХД | оператор | датчик | обращение",
+  "incident_type": "ДТП | затор | светофор | перекрытие",
+  "location": {
+    "address": "Ленинградский проспект, д. 37",
+    "coords": [55.799, 37.538],
+    "road_segment_id": "SEG-771-204"
+  },
+  "time_detected": "19.04.2026, 14:35:10",
+  "priority": "critical",
+  "confidence": 0.94,
+  "status": "new",
+  "assignee": "Смена Центр-1",
+  "sla_deadline": "19.04.2026, 14:38:10"
+}</textarea>
+      </div>
+
+      <div>
+        <div class="tabs">
+          <button class="tab active" data-tab="integration">Интеграции</button>
+          <button class="tab" data-tab="decision">Решения</button>
+          <button class="tab" data-tab="next">Следующий шаг</button>
+        </div>
+        <div class="panel" id="tabPanel"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const mockIncidents = [
+  {id:'INC-2026-001245',title:'ДТП в средней полосе',location:'ТТК, район Савеловской',type:'ДТП',priority:'Высокий',status:'В работе',assignee:'Смена САО-2',source:'ЕЦХД + оператор',confidence:0.89,eta:'SLA 5 мин',duplicates:4},
+  {id:'INC-2026-001246',title:'Неработающий светофор',location:'Ленинградский проспект, д. 37',type:'Светофор',priority:'Критический',status:'Новый',assignee:'Не назначен',source:'Мониторинг объекта',confidence:0.94,eta:'SLA 3 мин',duplicates:1},
+  {id:'INC-2026-001247',title:'Затор из-за перекрытия полосы',location:'Волгоградский проспект',type:'Затор',priority:'Средний',status:'Подтвержден',assignee:'Смена ЮВАО-1',source:'Камера + датчик',confidence:0.81,eta:'SLA 10 мин',duplicates:2}
+];
+const quickActions = [
+  'Проверь ДТП на ТТК у Савеловской',
+  'Сформируй сводку по критичным инцидентам',
+  'Есть ли дубли по Ленинградскому проспекту, 37?',
+  'Назначь ответственного по неработающему светофору',
+  'Сформируй передачу смены'
+];
+const features = [
+  ['Стандартизация','Приводит сообщения к единому формату инцидента'],
+  ['Антидублирование','Ищет похожие события по типу и локации'],
+  ['Распределение','Рекомендует исполнителя по задаче'],
+  ['Сводки','Формирует оперативные сводки и передачу смены'],
+  ['ЕЦХД-ready','Подготовлен для подключения камер и видеоаналитики'],
+  ['Аудит','Все действия можно логировать в журнале']
+];
+const tabs = {
+ integration:`<div class="alert">Сайт уже работает автономно как демо. Для production нужны API-интеграции с ЕЦХД, системой инцидентов ЦОДД, GIS и системой задач.</div>
+ <div style="display:grid;gap:10px;color:#334155;font-size:14px">
+ <div><b>ЕЦХД:</b> камеры, архив, видеособытия, кадры, метаданные.</div>
+ <div><b>ЦОДД:</b> инциденты, карта УДС, объекты ТСОДД, регламенты, смены.</div>
+ <div><b>Дополнительно:</b> уведомления, email/SMS, внутренний таск-трекер, BI-отчеты.</div></div>`,
+ decision:`<div style="display:grid;gap:10px;color:#334155;font-size:14px">
+ <div><b>1.</b> Бот принимает запрос или автоматический сигнал.</div>
+ <div><b>2.</b> Стандартизирует данные и ищет дубли.</div>
+ <div><b>3.</b> Назначает приоритет и рекомендует исполнителя.</div>
+ <div><b>4.</b> Формирует краткую карточку и сводку для дежурного.</div>
+ <div><b>5.</b> Логирует действие в единый журнал.</div></div>`,
+ next:`<div style="display:grid;gap:10px;color:#334155;font-size:14px">
+ <div>Чтобы превратить демо в реальный рабочий продукт, подключите backend на FastAPI или Node.js и замените mockIncidents на данные из API.</div>
+ <div>Далее добавьте авторизацию, роли, журналирование и маршрутизацию задач по SLA.</div>
+ <div>После этого сайт можно развернуть как отдельный внутренний портал для операторов.</div></div>`
+};
+
+const chatbox = document.getElementById('chatbox');
+const input = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+
+function renderInitial(){
+  document.getElementById('quickActions').innerHTML = quickActions.map(a=>`<button class="chip" onclick="sendMessage(${JSON.stringify(a)})">${a}</button>`).join('');
+  document.getElementById('features').innerHTML = features.map(([t,d])=>`<div class="feature"><div class="feature-title">${t}</div><div class="muted">${d}</div></div>`).join('');
+  document.getElementById('incidents').innerHTML = mockIncidents.map(i=>`<div class="incident"><div class="head"><div><div class="incident-title">${i.title}</div><div class="muted" style="font-size:13px">${i.id}</div></div><span class="tag ${i.priority==='Критический'?'critical':i.priority==='Высокий'?'high':'medium'}">${i.priority}</span></div><div style="display:grid;gap:7px;font-size:14px;color:#334155"><div>📍 ${i.location}</div><div>⏱️ ${i.eta}</div><div>👤 ${i.assignee}</div><div>🛣️ Статус: ${i.status}</div><div>📷 Источник: ${i.source}</div></div></div>`).join('');
+  document.getElementById('tabPanel').innerHTML = tabs.integration;
+  addMessage('assistant', 'Здравствуйте. Я TransitOps Copilot — операционный чат-бот для ЦОДД и ЕЦХД. Помогаю стандартизировать инциденты, искать дубли, распределять задачи и ускорять принятие решений. Напишите, что происходит, например: «Проверь ДТП на ТТК у Савеловской».');
+}
+
+function standardizeInput(raw){
+  const text = raw.toLowerCase();
+  const hasAccident = /дтп|авар/.test(text);
+  const hasTraffic = /затор|пробк/.test(text);
+  const hasLight = /светофор/.test(text);
+  let type='Прочее';
+  if(hasAccident) type='ДТП'; else if(hasLight) type='Светофор'; else if(hasTraffic) type='Затор';
+  let location='Локация не распознана';
+  if(text.includes('савелов')) location='ТТК, район Савеловской';
+  if(text.includes('ленинград')) location='Ленинградский проспект, д. 37';
+  if(text.includes('волгоград')) location='Волгоградский проспект';
+  const priority = hasLight ? 'Критический' : hasAccident ? 'Высокий' : hasTraffic ? 'Средний' : 'Низкий';
+  return {incident_type:type,location,priority,time_detected:new Date().toLocaleString('ru-RU'),source:'Чат-оператор',confidence:(hasAccident||hasTraffic||hasLight)?0.86:0.62};
+}
+function findDuplicates(st){return mockIncidents.filter(i=>i.location===st.location || i.type===st.incident_type)}
+function buildReply(inputText){
+  const normalized = standardizeInput(inputText);
+  const duplicates = findDuplicates(normalized);
+  const low = inputText.toLowerCase();
+  if(/сводк|критич/.test(low)){
+    const critical = mockIncidents.filter(i=>i.priority==='Критический'||i.priority==='Высокий');
+    return {text:`Сформирована оперативная сводка: критичных и высокоприоритетных инцидентов — ${critical.length}. Без назначенного исполнителя — ${critical.filter(i=>i.assignee==='Не назначен').length}. Рекомендую первым обработать отказ светофорного объекта на Ленинградском проспекте.`,card:{title:'Оперативная сводка',fields:[['Критичные/высокие',String(critical.length)],['Без исполнителя',String(critical.filter(i=>i.assignee==='Не назначен').length)],['Рекомендация','Назначить дежурного по светофорному объекту']]}};
+  }
+  if(/смен/.test(low)){
+    return {text:'Подготовил краткую передачу смены: открыто 3 инцидента, просроченных SLA нет, 1 критический без исполнителя. На контроль: Ленинградский проспект, д. 37 — отказ светофора.',card:{title:'Передача смены',fields:[['Открыто','3'],['Просрочено','0'],['Критический без исполнителя','1'],['Приоритет','Ленинградский проспект, д. 37']]}};
+  }
+  if(/назнач/.test(low)&&/светофор/.test(low)){
+    return {text:'Рекомендую назначить инцидент на профильную дежурную группу по объектам ТСОДД. С учетом текущей нагрузки оптимальный исполнитель — Смена Центр-1. SLA первичной реакции: 3 минуты.',card:{title:'Распределение задачи',fields:[['Инцидент','Неработающий светофор'],['Исполнитель','Смена Центр-1'],['Основание','Минимальная нагрузка + профиль зоны'],['SLA','3 мин']]}};
+  }
+  const dupText = duplicates.length ? `Найдено возможных дублей: ${duplicates.length}.` : 'Дубли не обнаружены.';
+  return {text:`Запрос обработан. Событие стандартизировано как «${normalized.incident_type}». Локация: ${normalized.location}. Приоритет: ${normalized.priority}. ${dupText} Рекомендую создать или обновить единую карточку инцидента и назначить ответственного по зоне.`,card:{title:'Карточка события',fields:[['Тип',normalized.incident_type],['Локация',normalized.location],['Приоритет',normalized.priority],['Источник',normalized.source],['Уверенность',`${Math.round(normalized.confidence*100)}%`],['Вероятные дубли',String(duplicates.length)]]}};
+}
+function addMessage(role,text,card){
+  const wrap = document.createElement('div'); wrap.className='msg-wrap '+role;
+  const msg = document.createElement('div'); msg.className='msg '+role; msg.textContent=text;
+  if(card){
+    const mc = document.createElement('div'); mc.className='mini-card';
+    mc.innerHTML = `<div class="mini-title">${card.title}</div><div class="mini-grid">${card.fields.map(([k,v])=>`<div class="item"><span class="k">${k}</span><span><b>${v}</b></span></div>`).join('')}</div>`;
+    msg.appendChild(mc);
+  }
+  wrap.appendChild(msg); chatbox.appendChild(wrap); chatbox.scrollTop = chatbox.scrollHeight;
+}
+function typingBubble(){
+  const wrap = document.createElement('div'); wrap.className='msg-wrap assistant'; wrap.id='typing';
+  wrap.innerHTML = `<div class="msg assistant">Бот анализирует данные и формирует решение...</div>`;
+  chatbox.appendChild(wrap); chatbox.scrollTop = chatbox.scrollHeight;
+}
+function removeTyping(){const el=document.getElementById('typing'); if(el) el.remove();}
+function sendMessage(text){
+  const content = (text || input.value).trim(); if(!content) return;
+  addMessage('user',content); input.value=''; typingBubble();
+  setTimeout(()=>{removeTyping(); const reply=buildReply(content); addMessage('assistant',reply.text,reply.card);},650);
+}
+sendBtn.addEventListener('click',()=>sendMessage());
+input.addEventListener('keydown',e=>{if(e.key==='Enter') sendMessage()});
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); document.getElementById('tabPanel').innerHTML = tabs[btn.dataset.tab];
+}));
+renderInitial();
+</script>
+</body>
+</html>
